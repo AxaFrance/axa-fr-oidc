@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlsplit
 
-from jwskate import Jwk, SignedJwt
+from jwskate import InvalidClaim, Jwk, SignedJwt
 from loguru import logger
 
 from axa_fr_oidc.constants import (
@@ -442,6 +442,11 @@ class OidcAuthentication(IOidcAuthentication):
 
             return AuthenticationResult(success=True, payload=payload)
 
+        except InvalidClaim as exc:
+            # Newer jwskate versions identify the claim by name instead of the original error text.
+            claim = getattr(exc, "name", "")
+            error = {"aud": "Unexpected audience", "iss": "Unexpected issuer"}.get(claim, str(exc))
+            return AuthenticationResult(success=False, error=error)
         except Exception as e:
             return AuthenticationResult(success=False, error=str(e))
 

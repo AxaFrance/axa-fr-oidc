@@ -29,7 +29,7 @@ class IGenericAuthorization(abc.ABC):
         ...
 
     @abc.abstractmethod
-    def get_property(self, property_name: str) -> None | list[str] | str:
+    def get_property(self, property_name: str) -> list[str] | str | None:
         """Get a specific property from the token payload.
 
         Args:

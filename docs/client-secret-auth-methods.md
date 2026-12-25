@@ -164,9 +164,7 @@ methods it supports for your client:
 ```python
 import requests
 
-discovery = requests.get(
-    "https://auth.example.com/.well-known/openid-configuration"
-).json()
+discovery = requests.get("https://auth.example.com/.well-known/openid-configuration").json()
 
 print(discovery.get("token_endpoint_auth_methods_supported"))
 # e.g. ['client_secret_basic', 'client_secret_post', 'client_secret_jwt', 'private_key_jwt']
@@ -185,6 +183,7 @@ import asyncio
 from axa_fr_oidc import OidcClient
 from axa_fr_oidc import CLIENT_SECRET_AUTH_METHOD_POST
 
+
 async def main():
     async with OidcClient(
         issuer="https://auth.example.com",
@@ -194,6 +193,7 @@ async def main():
     ) as client:
         token = await client.get_access_token_async()
         print(token)
+
 
 asyncio.run(main())
 ```

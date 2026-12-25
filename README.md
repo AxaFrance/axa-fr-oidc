@@ -167,21 +167,26 @@ async with OidcClient(
 import asyncio
 from axa_fr_oidc import OidcClient, OidcValidator
 
+
 async def main():
-    async with OidcClient(
-        issuer="https://issuer.url",
-        client_id="your-client-id",
-        client_secret="your-client-secret",
-    ) as client, OidcValidator(
-        issuer="https://issuer.url",
-        audience="your-api-audience",
-    ) as validator:
+    async with (
+        OidcClient(
+            issuer="https://issuer.url",
+            client_id="your-client-id",
+            client_secret="your-client-secret",
+        ) as client,
+        OidcValidator(
+            issuer="https://issuer.url",
+            audience="your-api-audience",
+        ) as validator,
+    ):
         # Async token retrieval
         token = await client.get_access_token_async()
 
         # Async token validation
         result = await validator.validate_token_async(token)
         print(result.success, result.payload)
+
 
 asyncio.run(main())
 ```
@@ -333,8 +338,8 @@ with `client_secret_post`.
 ```python
 from axa_fr_oidc import OidcClient
 from axa_fr_oidc.constants import (
-    CLIENT_SECRET_AUTH_METHOD_JWT,    # "client_secret_jwt"  (default)
-    CLIENT_SECRET_AUTH_METHOD_POST,   # "client_secret_post"
+    CLIENT_SECRET_AUTH_METHOD_JWT,  # "client_secret_jwt"  (default)
+    CLIENT_SECRET_AUTH_METHOD_POST,  # "client_secret_post"
     CLIENT_SECRET_AUTH_METHOD_BASIC,  # "client_secret_basic"
 )
 
@@ -395,10 +400,7 @@ http_client = Client()
 http_async_client = AsyncClient()
 
 # Create HTTP service
-http_service = XHttpServiceGet(
-    http_client=http_client,
-    http_async_client=http_async_client
-)
+http_service = XHttpServiceGet(http_client=http_client, http_async_client=http_async_client)
 
 # Create cache
 memory_cache = MemoryCache()
@@ -415,10 +417,7 @@ auth = OidcAuthentication(
 
 # Create OpenID Connect client
 oidc = OpenIdConnect(
-    authentication=auth,
-    memory_cache=memory_cache,
-    client_id="your-client-id",
-    client_secret="your-client-secret"
+    authentication=auth, memory_cache=memory_cache, client_id="your-client-id", client_secret="your-client-secret"
 )
 
 # Get access token
@@ -437,37 +436,34 @@ All low-level components support async/await:
 from axa_fr_oidc import OidcAuthentication, OpenIdConnect, MemoryCache, XHttpServiceGet
 from httpx import AsyncClient, Client
 
+
 async def main():
-    http_service = XHttpServiceGet(
-        http_client=Client(),
-        http_async_client=AsyncClient()
-    )
+    http_service = XHttpServiceGet(http_client=Client(), http_async_client=AsyncClient())
     memory_cache = MemoryCache()
-    
+
     auth = OidcAuthentication(
         issuer="https://issuer.url",
         scopes=["openid", "profile"],
         api_audience="your-api-audience",
         service=http_service,
-        memory_cache=memory_cache
-    )
-    
-    oidc = OpenIdConnect(
-        authentication=auth,
         memory_cache=memory_cache,
-        client_id="your-client-id",
-        client_secret="your-client-secret"
     )
-    
+
+    oidc = OpenIdConnect(
+        authentication=auth, memory_cache=memory_cache, client_id="your-client-id", client_secret="your-client-secret"
+    )
+
     # Async token retrieval
     access_token = await oidc.get_access_token_async()
-    
+
     # Async token validation
     result = await auth.validate_async(access_token, None, None, None)
     print(result.success, result.payload)
 
+
 # Run with asyncio
 import asyncio
+
 asyncio.run(main())
 ```
 
@@ -483,10 +479,7 @@ from httpx import AsyncClient, Client
 with open("private_key.pem", "r") as f:
     private_key_pem = f.read()
 
-http_service = XHttpServiceGet(
-    http_client=Client(),
-    http_async_client=AsyncClient()
-)
+http_service = XHttpServiceGet(http_client=Client(), http_async_client=AsyncClient())
 memory_cache = MemoryCache()
 
 auth = OidcAuthentication(
@@ -494,7 +487,7 @@ auth = OidcAuthentication(
     scopes=["openid", "profile"],
     api_audience="your-api-audience",
     service=http_service,
-    memory_cache=memory_cache
+    memory_cache=memory_cache,
 )
 
 oidc = OpenIdConnect(
@@ -502,7 +495,7 @@ oidc = OpenIdConnect(
     memory_cache=memory_cache,
     client_id="your-client-id",
     private_key=private_key_pem,
-    algorithm="RS256"  # or other supported algorithms
+    algorithm="RS256",  # or other supported algorithms
 )
 
 access_token = oidc.get_access_token()
@@ -562,10 +555,7 @@ auth = OidcAuthentication(
     issuer="https://issuer.url",
     scopes=["openid", "profile"],
     api_audience="your-api-audience",
-    service=XHttpServiceGet(
-        http_client=Client(),
-        http_async_client=AsyncClient()
-    ),
+    service=XHttpServiceGet(http_client=Client(), http_async_client=AsyncClient()),
     memory_cache=MemoryCache(),
     algorithms=["RS256", "ES256"],  # Supported algorithms
 )
@@ -588,18 +578,17 @@ from axa_fr_oidc import OidcAuthentication, MemoryCache, XHttpServiceGet
 from axa_fr_oidc.oidc.oidc_authentication import HandleValidationResult
 from httpx import AsyncClient, Client
 
+
 def custom_validation(payload: dict) -> HandleValidationResult:
     """Return aud=None to skip audience validation (unless an audience override is provided)."""
     return HandleValidationResult(scopes=payload.get("scope", "").split(), aud=None)
+
 
 auth = OidcAuthentication(
     issuer="https://issuer.url",
     scopes=["default-scope"],  # Ignored when handle_validation is provided
     api_audience="default-audience",  # Ignored when handle_validation is provided
-    service=XHttpServiceGet(
-        http_client=Client(),
-        http_async_client=AsyncClient()
-    ),
+    service=XHttpServiceGet(http_client=Client(), http_async_client=AsyncClient()),
     memory_cache=MemoryCache(),
     handle_validation=custom_validation,
 )
@@ -663,21 +652,21 @@ The library exports useful constants for configuration:
 
 ```python
 from axa_fr_oidc import (
-    DEFAULT_DPOP_MAX_AGE_SECONDS,      # 300 (5 minutes)
-    DEFAULT_CLOCK_SKEW_SECONDS,        # 300 (5 minutes)
-    DEFAULT_JTI_LIFETIME_SECONDS,      # 300 (5 minutes)
-    DEFAULT_JWT_ALGORITHM,             # "RS256"
-    DEFAULT_JWT_EXPIRATION_SECONDS,    # 300 (5 minutes)
-    DEFAULT_HTTP_TIMEOUT_SECONDS,      # 5 seconds
-    SUPPORTED_ALGORITHMS,              # ["RS256", "HS256"]
-    DPOP_TOKEN_TYPE,                   # "dpop+jwt"
-    GRANT_TYPE_CLIENT_CREDENTIALS,     # "client_credentials"
+    DEFAULT_DPOP_MAX_AGE_SECONDS,  # 300 (5 minutes)
+    DEFAULT_CLOCK_SKEW_SECONDS,  # 300 (5 minutes)
+    DEFAULT_JTI_LIFETIME_SECONDS,  # 300 (5 minutes)
+    DEFAULT_JWT_ALGORITHM,  # "RS256"
+    DEFAULT_JWT_EXPIRATION_SECONDS,  # 300 (5 minutes)
+    DEFAULT_HTTP_TIMEOUT_SECONDS,  # 5 seconds
+    SUPPORTED_ALGORITHMS,  # ["RS256", "HS256"]
+    DPOP_TOKEN_TYPE,  # "dpop+jwt"
+    GRANT_TYPE_CLIENT_CREDENTIALS,  # "client_credentials"
     CLIENT_ASSERTION_TYPE_JWT_BEARER,  # "urn:ietf:params:oauth:..."
-    CONTENT_TYPE_FORM_URLENCODED,      # "application/x-www-form-urlencoded"
-    OIDC_WELL_KNOWN_PATH,              # "/.well-known/openid-configuration"
-    CLIENT_SECRET_AUTH_METHOD_JWT,     # "client_secret_jwt"
-    CLIENT_SECRET_AUTH_METHOD_POST,    # "client_secret_post"
-    CLIENT_SECRET_AUTH_METHOD_BASIC,   # "client_secret_basic"
+    CONTENT_TYPE_FORM_URLENCODED,  # "application/x-www-form-urlencoded"
+    OIDC_WELL_KNOWN_PATH,  # "/.well-known/openid-configuration"
+    CLIENT_SECRET_AUTH_METHOD_JWT,  # "client_secret_jwt"
+    CLIENT_SECRET_AUTH_METHOD_POST,  # "client_secret_post"
+    CLIENT_SECRET_AUTH_METHOD_BASIC,  # "client_secret_basic"
 )
 ```
 

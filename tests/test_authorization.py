@@ -23,7 +23,7 @@ class ConcreteGenericAuthorization(IGenericAuthorization):
     def get_member_of(self) -> list[str]:
         return self.member_of_list
 
-    def get_property(self, property_name: str) -> None | list[str] | str:
+    def get_property(self, property_name: str) -> list[str] | str | None:
         return self.properties.get(property_name)
 
     def get_properties(self, property_name: str, separator: str = "") -> list[str]:

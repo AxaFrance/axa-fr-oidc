@@ -119,12 +119,16 @@ async def test_validate_wrong_scopes(token_and_jwks):
 
 
 @pytest.mark.asyncio
-async def test_validate_wrong_audience(token_and_jwks):
+@pytest.mark.parametrize(
+    ("issuer", "audience", "expected_error"),
+    [("fake_issuer", "toto", "Unexpected audience"), ("wrong_issuer", "my-api", "Unexpected issuer")],
+)
+async def test_validate_wrong_claim(valid_token_and_jwks, issuer, audience, expected_error):
     http_service_get = Mock(XHttpServiceGet)
     async_mock = AsyncMock()
     sync_mock = MagicMock()
 
-    token, jwks = token_and_jwks
+    token, jwks = valid_token_and_jwks
 
     return_value = {
         "jwks_uri": "jwks_uri",
@@ -138,9 +142,9 @@ async def test_validate_wrong_audience(token_and_jwks):
     http_service_get.get_async = async_mock
     http_service_get.get = sync_mock
     authentication = OidcAuthentication(
-        issuer="fake_issuer",
+        issuer=issuer,
         scopes=["my-api"],
-        api_audience="toto",
+        api_audience=audience,
         service=http_service_get,
         memory_cache=MemoryCache(),
     )
@@ -148,12 +152,12 @@ async def test_validate_wrong_audience(token_and_jwks):
     authenticate_result = await authentication.validate_async(token, None)
 
     assert not authenticate_result.success
-    assert "Unexpected audience" in authenticate_result.error
+    assert expected_error in authenticate_result.error
 
     authenticate_result = authentication.validate(token, None)
 
     assert not authenticate_result.success
-    assert "Unexpected audience" in authenticate_result.error
+    assert expected_error in authenticate_result.error
 
 
 @pytest.mark.asyncio
