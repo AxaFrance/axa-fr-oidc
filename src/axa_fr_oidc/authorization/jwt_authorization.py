@@ -67,7 +67,7 @@ class JWTAuthorization(IGenericAuthorization):
                 return cast(list[str], value)
         return []
 
-    def get_property(self, property_name: str) -> None | list[str] | str:
+    def get_property(self, property_name: str) -> list[str] | str | None:
         """Get a specific property from the JWT payload.
 
         Args:
@@ -81,7 +81,7 @@ class JWTAuthorization(IGenericAuthorization):
         if property_name in self.payload:
             value = self.payload[property_name]
             if value is None or isinstance(value, (str, list)):
-                return cast(None | list[str] | str, value)
+                return cast(list[str] | str | None, value)
         return None
 
     def get_properties(self, property_name: str, separator: str = " ") -> list[str]:
