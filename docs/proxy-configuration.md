@@ -224,6 +224,7 @@ All HTTP configurations work with both sync and async operations:
 import asyncio
 from axa_fr_oidc import OidcClient
 
+
 async def main():
     async with OidcClient(
         issuer="https://auth.example.com",
@@ -237,6 +238,7 @@ async def main():
         token = await client.get_access_token_async()
         result = await client.validate_token_async(token)
         print(f"Token valid: {result.success}")
+
 
 asyncio.run(main())
 ```
