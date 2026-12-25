@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.2]
+
+### Changed
+- Refresh the locked runtime and development dependencies. Use Twine 7 to
+  check distributions with Core Metadata 2.5.
+- Group scheduled Python and GitHub Actions updates in one weekly Dependabot pull request.
+
+### Fixed
+- Preserve the existing audience and issuer error messages with newer versions of jwskate.
+
 ## [2.2.1]
 
 ### Fixed

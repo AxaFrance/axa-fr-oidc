@@ -1,6 +1,6 @@
 [project]
 name = "axa-fr-oidc"
-version = "2.2.1"
+version = "2.2.2"
 description = "Python library for OpenID Connect (OIDC) authentication with DPoP (Demonstrating Proof-of-Possession) support, featuring JWT validation, token caching, and both sync/async operations."
 authors = [
     {name = "Cop Python"}
@@ -76,7 +76,7 @@ security = [
 
 build = [
     "pytest-azurepipelines>=1.0.5,<2.0.0",
-    "twine>=6.0.0,<7.0.0",
+    "twine>=7.0.0,<8.0.0",
 ]
 
 # ============================================================================
